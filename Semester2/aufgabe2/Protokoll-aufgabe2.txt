@@ -1,0 +1,118 @@
+Protokoll-aufgabe2.txt
+
+================================================================================
+PROTOKOLL ZU AUFGABE 2: SELECTIONSORT / BUBBLESORT IN C
+================================================================================
+
+Manueller Test:
+
+  Zum Testen haben wir die Befehle verwende:
+  
+    javac Bubblesort.java
+    java Bubblesort 10
+    make
+    ./bubblesort 10
+    valgrind ./bubblesort 10
+    make cppcheck
+    
+  1)Verhält sich das C-Programm bei allen Eingaben wie das Java-Programm?
+      Ja. Die Programmlogik wurde eins zu eins übertragen. Das Programm prüft die Array-Größe 
+      über die Kommandozeile, bricht den manuellen Scan bei Fehleingaben (wie Buchstaben oder 
+      EOF) ab, füllt den Rest des Arrays automatisch mit Zufallszahlen und sortiert die   
+      Sequenz korrekt aufsteigend.
+      
+  2)Funktioniert die Fehlerbehandlung bei Speicherreservierung und Einlesen?
+      Ja, die Fehlerbehandlung funktioniert in beiden Fällen zuverlässig:
+   - Speicherreservierung: Nach dem Aufruf von malloc() wird sofort geprüft, ob der 
+      Rückgabewert NULL ist (if (a == NULL)). Falls die Betriebssystem-Zuweisung 
+      fehlschlägt, wird eine Fehlermelnung auf stderr ausgegeben und das Programm         
+      kontrolliert abgebrochen.
+   - Einlesen: In der Schleife wird der Rückgabewert von scanf() streng geprüft 
+      (if (scanf("%d", &a[i]) == 1)). Sobald ein ungültiges Zeichen (z. B. ein Buchstabe) 
+      eingegeben wird oder ein EOF (Strg-D) auftritt, liefert scanf nicht mehr den 
+      Wert 1. Das Programm springt sicher in den else-Block, bricht das Einlesen per 
+      'break' ab und stürzt nicht ab.
+      
+  3)Meldet valgrind Fehler?
+      Nein. Der Befehl valgrind ./bubblesort 10 liefert 0 Fehler (ERROR SUMMARY: 0 errors). Der 
+      dynamisch reservierte Speicher wird am Ende des Programms mit free(a) vollständig 
+      freigegeben. Es gibt keine Speicherlecks (All heap blocks were freed -- no leaks are 
+      possible).
+      
+  4)Meldet cppcheck Probleme?
+      Nein, keine kritischen Fehler. Das Tool meldet lediglich eine stilistische Warnung 
+      (style: Parameter 'argv' can be declared as const array).
+_______________________________________________________________________________________________ 
+Automatisierter Test:
+
+  Wir haben die folgenden Linux-Befehle verwendet, um zu pruefen, ob bubblesort überhaupt  
+  richtig sortiert:
+  
+    ./bubblesort 1000 < /dev/null | tail -1000 > out.txt
+    sort -n out.txt | diff - out.txt
+    
+  1)Was gibt die obige Befehlsfolge im Terminal aus, wenn Ihr bubblesort richtig sortiert hat?
+      Die Ausgabe  ist leer. Wenn der Test erfolgreich ist, bleibt das Terminal leer.
+________________________________________________________________________________________________
+Laufzeitmessung:
+
+  Sie verwenden die folgenden Linux-Befehle, um die Laufzeit unseres Programms zu messen:
+  
+  1) bohdan@bohdan-BOM-WXX9:~/studium/Systemprogrammierung/aufgabe2$ time java Bubblesort 1000 < /dev/null > /dev/null
+
+real	0m0.125s
+user	0m0.103s
+sys	0m0.032s
+
+    
+  2) bohdan@bohdan-BOM-WXX9:~/studium/Systemprogrammierung/aufgabe2$ time ./bubblesort 1000 < /dev/null > /dev/null
+
+real	0m0.005s
+user	0m0.003s
+sys	0m0.002s
+
+________________________________________________________________________________________________
+Array-Größe (n)  | Java-Programm   | C Standard (-O0) | C Optimiert (-O2) | C Optimiert (-O1)
+------------------------------------------------------------------------------------------------
+1.000            | 0.087s          | 0.003s           | 0.003s            | 0.002
+10.000           | 0.288s          | 0.170s           | 0.163s            | 0.074
+100.000          | 14.900s         | 22.697s          | 22.946s           | 13.326
+________________________________________________________________________________________________
+  
+  Fragen:
+    1)Wächst die Ausführungszeit tatsächlich quadratisch mit der Array-Größe?
+          Ja. Die Messwerte zeigen das quadratische Wachstum (O(n²)) sehr deutlich. 
+        Das Prinzip ist einfach: Wenn man die Anzahl der Elemente (n) um das 10-fache 
+        erhöht (von 10.000 auf 100.000), dann verhundertfacht (10² = 100) sich die Anzahl 
+        der nötigen Rechenschritte. Die Laufzeit müsste also etwa 100-mal länger sein.
+          Genau das sieht man beim Standard-C-Programm: 
+        Die Zeit springt von 0.170 Sekunden (bei 10.000 Elementen) auf 22.697 Sekunden 
+        (bei 100.000 Elementen). Das ist ein rasanter Anstieg um das ca. 133-fache. 
+        Dieser Sprung beweist praxisnah, dass der Algorithmus quadratisch skaliert.
+    
+    2)Ist das Java-Programm oder das C-Programm schneller? Können Sie sich den Unterschied 
+      erklären?
+        Das Ergebnis hängt stark von der Array-Größe ab:
+
+       - Bei kleinen Arrays (n <= 10.000) ist C viel schneller. Java braucht zu Beginn 
+         etwa 0,08 Sekunden nur für den Start der Virtual Machine (JVM-Overhead). 
+         Das native C-Programm startet dagegen sofort ohne jede Verzögerung.
+
+       - Bei großen Arrays (n = 100.000) ist Java schneller als das Standard-C. 
+         Der Grund ist der JIT-Compiler (Just-In-Time) von Java. Er erkennt die 
+         zeitintensive Schleife zur Laufzeit und optimiert sie automatisch im Hintergrund. 
+         Das unoptimierte C-Programm (-O0) arbeitet dagegen stur jeden Befehl langsam
+         im Arbeitsspeicher (RAM) ab.
+         
+    3)Ist das optimierte Programm erkennbar schneller?
+          Ja, das optimierte C-Programm ist drastisch schneller. Da die Option '-O2' auf der 
+        vorhandenen Hardware-Architektur aufgrund von Branch-Prediction-Problemen bei den 
+        vielen Verzweigungen des Bubblesorts keine Besserung brachte, wurde das Programm mit 
+        '-O1' übersetzt. 
+          Hier sank die Laufzeit bei n = 100.000 massiv von 22.697s auf 13.326s. Damit schlägt 
+        C auch das Java-Programm wieder. Der Grund ist, dass '-O1' grundlegende Optimierungen 
+        wie die "Register Allocation" vornimmt. Variablen der inneren Schleife (i, j, tmp) 
+        werden direkt in den ultraschnellen CPU-Registern gehalten. Auf aggressive, für diesen 
+        Algorithmus kontraproduktive Schleifenumgestaltungen (wie bei -O2) wird verzichtet, 
+        was zu einer optimalen Ausnutzung der CPU-Pipeline führt.
+================================================================================================

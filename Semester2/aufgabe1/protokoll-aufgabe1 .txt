@@ -1,0 +1,102 @@
+Alle 16 Variablen wurden mit sinnvollen Initialisierungswerten definiert. Für die Ausgabe wurde printf mit typspezifischen Formatangaben verwendet: %d für int, %ld für long int, %lld für long long int, %lu/%llu für unsigned-Varianten, %f für float/double, %Lf für long double, %c für char und %s für den Zeiger. Adressen wurden mit %p, sizeof/alignof-Werte mit %zu ausgegeben. Die Datenmodell-Erkennung erfolgte über sizeof-Vergleiche in einem if-else-Block.
+
+Beim ersten Kompilierversuch trat folgender Fehler auf:
+aufgabe1.c:24:15: error: initialization discards 'const' qualifier from
+pointer target type [-Werror=discarded-qualifiers]
+    char* s = "Hallo";
+Zeichenkettenliterale wie "Hallo" sind in C konstante Daten (const char[]). Die Lösung war, den Zeiger als const char* zu deklarieren. 
+
+
+$ cppcheck --enable=warning,style --std=c11 aufgabe1.c
+aufgabe1.c:47:26: warning: Logical conjunction always evaluates to false:
+  sizeof(int) == 4 && sizeof(long) == 4. [incorrectLogicOperator]
+aufgabe1.c:55:31: warning: Logical conjunction always evaluates to false:
+  sizeof(int) == 4 && sizeof(long) == 4. [incorrectLogicOperator]
+
+cppcheck wertet die Bedingungen plattformspezifisch aus: Da auf dem System LP64 gilt (sizeof(long) == 8), ist sizeof(long) == 4 stets falsch. Diese Warnungen sind nicht behebbar, da der Code auf anderen Plattformen (ILP32, LLP64) korrekt wäre.
+
+
+
+artemii@artemii-HP-Laptop-15s-fq2xxx:~/Desktop/sypr-uebungen/aufgabe1$ make clean
+rm -f aufgabe1 aufgabe1.o
+artemii@artemii-HP-Laptop-15s-fq2xxx:~/Desktop/sypr-uebungen/aufgabe1$ make
+gcc -g -fno-stack-protector -Wwrite-strings -Wall -Wextra -Werror -std=c11 -pedantic    aufgabe1.c   -o aufgabe1
+artemii@artemii-HP-Laptop-15s-fq2xxx:~/Desktop/sypr-uebungen/aufgabe1$ ./aufgabe1
+Adresse            | Size  | Align | Typ                  | Name               | Wert
+0x7ffcc7bbd90c     | 4     | 4     | int                  | zahl_int           | 0
+0x7ffcc7bbd90a     | 2     | 2     | short int            | zahl_shortInt      | 123
+0x7ffcc7bbd900     | 8     | 8     | long int             | zahl_longInt       | 123
+0x7ffcc7bbd8f8     | 8     | 8     | long long int        | zahl_longLongInt   | 123
+0x7ffcc7bbd8f4     | 4     | 4     | unsigned int         | u_int              | 4294967295
+0x7ffcc7bbd8f2     | 2     | 2     | unsigned short int   | u_shortInt         | 65535
+0x7ffcc7bbd8e8     | 8     | 8     | unsigned long int    | u_longInt          | 4294967295
+0x7ffcc7bbd8e4     | 4     | 4     | float                | zahl_float         | 3.14
+0x7ffcc7bbd8d8     | 8     | 8     | double               | zahl_double        | 3.14
+0x7ffcc7bbd8c0     | 16    | 16    | long double          | zahl_longDouble    | 3.14
+0x7ffcc7bbd8bf     | 1     | 1     | char                 | zeichen            | a
+0x7ffcc7bbd8be     | 1     | 1     | signed char          | byte_signed        | -1
+0x7ffcc7bbd8bd     | 1     | 1     | unsigned char        | byte_unsigned      | 255
+0x7ffcc7bbd8bc     | 1     | 1     | _Bool                | ja1                | 1
+0x7ffcc7bbd8bb     | 1     | 1     | bool                 | ja                 | 1
+0x7ffcc7bbd8b0     | 8     | 8     | const char*          | s                  | Hallo
+------------------------------------------------------------------------------
+Datenmodell: LP64
+artemii@artemii-HP-Laptop-15s-fq2xxx:~/Desktop/sypr-uebungen/aufgabe1$ ./aufgabe1 | sort
+------------------------------------------------------------------------------
+0x7ffc0f981830     | 8     | 8     | const char*          | s                  | Hallo
+0x7ffc0f98183b     | 1     | 1     | bool                 | ja                 | 1
+0x7ffc0f98183c     | 1     | 1     | _Bool                | ja1                | 1
+0x7ffc0f98183d     | 1     | 1     | unsigned char        | byte_unsigned      | 255
+0x7ffc0f98183e     | 1     | 1     | signed char          | byte_signed        | -1
+0x7ffc0f98183f     | 1     | 1     | char                 | zeichen            | a
+0x7ffc0f981840     | 16    | 16    | long double          | zahl_longDouble    | 3.14
+0x7ffc0f981858     | 8     | 8     | double               | zahl_double        | 3.14
+0x7ffc0f981864     | 4     | 4     | float                | zahl_float         | 3.14
+0x7ffc0f981868     | 8     | 8     | unsigned long int    | u_longInt          | 4294967295
+0x7ffc0f981872     | 2     | 2     | unsigned short int   | u_shortInt         | 65535
+0x7ffc0f981874     | 4     | 4     | unsigned int         | u_int              | 4294967295
+0x7ffc0f981878     | 8     | 8     | long long int        | zahl_longLongInt   | 123
+0x7ffc0f981880     | 8     | 8     | long int             | zahl_longInt       | 123
+0x7ffc0f98188a     | 2     | 2     | short int            | zahl_shortInt      | 123
+0x7ffc0f98188c     | 4     | 4     | int                  | zahl_int           | 0
+Adresse            | Size  | Align | Typ                  | Name               | Wert
+Datenmodell: LP64
+artemii@artemii-HP-Laptop-15s-fq2xxx:~/Desktop/sypr-uebungen/aufgabe1$ ./aufgabe1 | sort -r
+Datenmodell: LP64
+Adresse            | Size  | Align | Typ                  | Name               | Wert
+0x7ffdccaf61fc     | 4     | 4     | int                  | zahl_int           | 0
+0x7ffdccaf61fa     | 2     | 2     | short int            | zahl_shortInt      | 123
+0x7ffdccaf61f0     | 8     | 8     | long int             | zahl_longInt       | 123
+0x7ffdccaf61e8     | 8     | 8     | long long int        | zahl_longLongInt   | 123
+0x7ffdccaf61e4     | 4     | 4     | unsigned int         | u_int              | 4294967295
+0x7ffdccaf61e2     | 2     | 2     | unsigned short int   | u_shortInt         | 65535
+0x7ffdccaf61d8     | 8     | 8     | unsigned long int    | u_longInt          | 4294967295
+0x7ffdccaf61d4     | 4     | 4     | float                | zahl_float         | 3.14
+0x7ffdccaf61c8     | 8     | 8     | double               | zahl_double        | 3.14
+0x7ffdccaf61b0     | 16    | 16    | long double          | zahl_longDouble    | 3.14
+0x7ffdccaf61af     | 1     | 1     | char                 | zeichen            | a
+0x7ffdccaf61ae     | 1     | 1     | signed char          | byte_signed        | -1
+0x7ffdccaf61ad     | 1     | 1     | unsigned char        | byte_unsigned      | 255
+0x7ffdccaf61ac     | 1     | 1     | _Bool                | ja1                | 1
+0x7ffdccaf61ab     | 1     | 1     | bool                 | ja                 | 1
+0x7ffdccaf61a0     | 8     | 8     | const char*          | s                  | Hallo
+------------------------------------------------------------------------------
+artemii@artemii-HP-Laptop-15s-fq2xxx:~/Desktop/sypr-uebungen/aufgabe1$ cppcheck --enable=warning,style --std=c11 aufgabe1.c
+Checking aufgabe1.c ...
+aufgabe1.c:47:26: warning: Logical conjunction always evaluates to false: sizeof(int) == 4 && sizeof(long) == 4. [incorrectLogicOperator]
+    if (sizeof(int) == 4 && sizeof(long int) == 4 && sizeof(char *) == 4)
+                         ^
+aufgabe1.c:55:31: warning: Logical conjunction always evaluates to false: sizeof(int) == 4 && sizeof(long) == 4. [incorrectLogicOperator]
+    else if (sizeof(int) == 4 && sizeof(long int) == 4 && sizeof(char *) == 8 && sizeof(long long int) == 8)
+    
+1. Sind die Variablen in der Reihenfolge ihrer Definition im Speicher abgelegt?
+   Nein, Compiler ordnet Variablen um, um Alignment-Anforderungen zu erfuellen.
+   
+
+2. Liegen die Variablen direkt hintereinander?
+   Nein, es gibt Luecken. z.B. zwischen long double und double
+   gibt es 8 Bytes luecke.
+
+3. Wie viel Speicher belegen die Variablen insgesamt?
+   96 Bytes
+

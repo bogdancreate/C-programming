@@ -1,0 +1,35 @@
+# Compiled files
+*.o
+*.a
+*.so
+*.class
+*.exe
+*.out
+
+# Backup files
+*.orig
+*.bak
+*~
+
+# Build directories
+build/
+bin/
+out/
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# System files
+.DS_Store
+
+# Compiled executables
+**/aufgabe1/aufgabe1
+bubblesort
+stringsort
+stringsort-optimiert
+
+# Generated output
+out.txt
+listfiles-out*.txt

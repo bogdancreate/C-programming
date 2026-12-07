@@ -1,0 +1,80 @@
+Protokoll-aufgabe3
+
+================================================================================
+PROTOKOLL ZU AUFGABE 3: STRINGSORT IN C
+================================================================================
+
+\0' . Warum ist das ein sinnvoller Wert? 
+        +1 – wir fügen ein zusätzliches Byte für das Endzeichen ('\0') hinzu. Jede Zeichenkette in C endet mit diesem Zeichen. 
+        Ohne '\0' können Funktionen wie printf oder strcat das Ende der Zeichenkette nicht erkennen und das Programm kann abstürzen.
+_______________________________________________________________________________________________________________________________________
+
+ Zum Testen haben wir die folgenden Befehle verwendet:
+  
+    javac Stringsort.java
+    java Stringsort 200
+    make
+    ./stringsort 200
+    valgrind ./stringsort 200
+    make cppcheck
+    
+    
+- Verhält sich das C-Programm genau wie das Java-Programm?
+Ja, das Verhalten ist identisch. Die Strings werden alphabetisch sortiert, und Duplikate werden korrekt erkannt, 
+zusammengefasst und mit Sternchen (*) markiert. Auch die Grenzfälle (0, 1, 2) funktionieren fehlerfrei.
+
+- Meldet valgrind Fehler bei stringsort?
+Nein. Der Befehl 'valgrind ./stringsort 200' liefert 0 Fehler (ERROR SUMMARY: 0 errors). 
+Der Heap-Summary zeigt "203 allocs, 203 frees".
+
+- Meldet cppcheck Probleme bei stringsort?
+Nein, keine kritischen Fehler. Das Tool meldet lediglich eine stilistische Warnung (style: Parameter 'argv' can be declared as const array).
+
+__________________________________________________________________________________________________________________________________________
+
+Optimierung des Speicherbedarfs:
+
+  Zum Testen der optimierten Version haben wir folgende Befehle verwendet:
+  
+    make TARGET=stringsort-optimiert
+    make TARGET=stringsort-optimiert cppcheck
+    ./stringsort-optimiert 200
+    valgrind ./stringsort-optimiert 200
+    
+  1) Meldet valgrind Fehler bei stringsort-optimiert?
+      Nein. Auch hier werden 0 Fehler gemeldet. Der Heap-Summary zeigt jedoch den massiven 
+      Erfolg der Speicheroptimierung: Es werden nur noch "4 allocs, 4 frees" benötigt.
+      
+  2) Meldet cppcheck Probleme bei stringsort-optimiert?
+      Das Tool liefert lediglich Stil-Hinweise (style: Variable 'curr'/'prev' can be 
+      declared as pointer to const). 
+      
+Laufzeitmessung:
+
+  Zur Messung und zum Vergleich der Laufzeiten wurde die Ausgabe umgeleitet (> /dev/null) 
+  und der Test mit einer großen Elementanzahl (20.000) durchgeführt:
+  
+  1) bohdan@bohdan-BOM-WXX9:~/studium/Systemprogrammierung/aufgabe3$ time ./stringsort 20000 > /dev/null
+
+     real	0m2.165s
+     user	0m2.163s
+     sys	0m0.002s
+
+    
+  2) bohdan@bohdan-BOM-WXX9:~/studium/Systemprogrammierung/aufgabe3$ time ./stringsort-optimiert 20000 > /dev/null
+
+     real	0m2.121s
+     user	0m2.118s
+     sys	0m0.002s
+
+ 
+3. Ist das speicher-optimierte Programm schneller?
+Ja, das speicher-optimierte Programm ist schneller, allerdings ist der Unterschied bei dieser Implementierung minimal.
+
+Bessere Cache-Auslastung: Im optimierten Programm liegen alle Strings lückenlos hintereinander in einem einzigen Speicherblock. 
+Der Prozessor kann die Daten dadurch viel schneller in seinen superschnellen Zwischenspeicher (Cache) laden, anstatt im Arbeitsspeicher hin und her zu springen.
+
+Weniger Systemaufrufe: Das Programm fordert den Speicher nur einmal als großen Block an, anstatt tausende kleine malloc-Aufrufe an das Betriebssystem zu schicken.
+
+
+
